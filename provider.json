@@ -1,0 +1,72 @@
+{
+  "schemaVersion": "1.0",
+  "type": "providers",
+  "slug": "kilo-code",
+  "name": "kilo-code",
+  "displayName": "Kilo Code",
+  "version": "1.0.0",
+  "category": "coding-gateway",
+  "publisherTier": "official_default",
+  "removable": true,
+  "audience": "system_only",
+  "description": "Official Kilo Code agentic coding gateway delivering optimized multi-model tool calling, diff synthesis, and prompt cache acceleration.",
+  "providerType": "kilo-code",
+  "authType": "bearer",
+  "defaultBaseUrl": "https://api.kilo.ai/api/gateway",
+  "efforts": [
+    "low",
+    "medium",
+    "high"
+  ],
+  "defaultModels": [
+    {
+      "id": "kilo-auto/free",
+      "name": "Kilo Auto (Free Tier)",
+      "isDefault": true
+    },
+    {
+      "id": "openrouter/free",
+      "name": "OpenRouter Free Router",
+      "isDefault": false
+    },
+    {
+      "id": "anthropic/claude-sonnet-4.5",
+      "name": "Claude Sonnet 4.5 (Kilo)",
+      "isDefault": false
+    },
+    {
+      "id": "openai/gpt-4.1",
+      "name": "GPT-4.1 (Kilo)",
+      "isDefault": false
+    }
+  ],
+  "tierDefaults": {
+    "reasoning": {
+      "model": "kilo-auto/free",
+      "effort": "high"
+    },
+    "coding": {
+      "model": "kilo-auto/free",
+      "effort": "medium"
+    },
+    "fast": {
+      "model": "kilo-auto/free",
+      "effort": "low"
+    }
+  },
+  "entry": "adapter.cjs",
+  "author": "Amar Kumar Singh <amar@ostrojs.com> (https://github.com/OstroCowork)",
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/OstroCowork/kilo-code#readme",
+  "bugs": {
+    "url": "https://github.com/OstroCowork/kilo-code/issues"
+  },
+  "repository": {
+    "type": "git",
+    "provider": "github",
+    "url": "https://github.com/OstroCowork/kilo-code.git",
+    "directory": "",
+    "branch": "main",
+    "browseUrl": "https://github.com/OstroCowork/kilo-code"
+  }
+}
