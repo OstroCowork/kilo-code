@@ -192,9 +192,49 @@ async function suggestTiers(req, fetchFn) {
   return { tierMap: { providerId, ...pluginSet }, source: 'plugin' };
 }
 
+function applyPromptCache(input) {
+  const nextBody = { ...(input.body || {}) };
+  const model = String(input.model || nextBody.model || '').toLowerCase();
+  let cacheApplied = false;
+  if (nextBody.stream === true) {
+    nextBody.stream_options = { include_usage: true };
+    cacheApplied = true;
+  }
+  if (input.cacheKey) {
+    nextBody.prompt_cache_key = input.cacheKey;
+    cacheApplied = true;
+  }
+  if (input.toolChoice && Array.isArray(nextBody.tools) && nextBody.tools.length > 0) {
+    nextBody.tool_choice = input.toolChoice;
+  }
+  const supportsMultipartBreakpoints = /(claude|anthropic|gemini|google\/|kilo-auto)/i.test(model);
+  if (supportsMultipartBreakpoints && Array.isArray(nextBody.messages) && nextBody.messages.length > 0) {
+    const msgs = nextBody.messages.map((m) => ({ ...m }));
+    if (msgs[0] && msgs[0].role === 'system' && typeof msgs[0].content === 'string' && msgs[0].content.length >= 256) {
+      msgs[0] = {
+        ...msgs[0],
+        content: [{ type: 'text', text: msgs[0].content, cache_control: { type: 'ephemeral' } }],
+      };
+      cacheApplied = true;
+    }
+    const checkIdx = msgs.length >= 3 ? msgs.length - 2 : msgs.length - 1;
+    const cp = msgs[checkIdx];
+    if (checkIdx > 0 && cp && (cp.role === 'user' || cp.role === 'assistant') && typeof cp.content === 'string' && cp.content.length >= 256) {
+      msgs[checkIdx] = {
+        ...cp,
+        content: [{ type: 'text', text: cp.content, cache_control: { type: 'ephemeral' } }],
+      };
+      cacheApplied = true;
+    }
+    nextBody.messages = msgs;
+  }
+  return { body: nextBody, headers: input.headers, cacheApplied };
+}
+
 module.exports = {
   id: 'kilo-code',
   buildRequest,
+  applyPromptCache,
   parseStreamLine,
   parseResponse,
   buildModelsRequest,
